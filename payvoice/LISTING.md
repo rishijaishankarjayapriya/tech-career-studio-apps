@@ -22,7 +22,7 @@ PayVoice by Tech Career Studio — Hear every payment aloud.
 
 Shop UPI ID setup, dynamic amount QR and static poster, loud voice announcement in 48 languages (English default), payment history and daily total, counter mode. Manual confirm: plain UPI ID has no webhook, automatic detection needs bank/provider API.
 
-Made for users worldwide. FamPay UPI checkout works in India; global users can continue as guest/demo. Sign in with email/password (no OTP) or continue as guest or try the guest demo. Pricing: Trial Rs.10.xx/1 day, Pilot Rs.199/mo, Popular Rs.499/mo, Pro Rs.999/mo. Payment is verified by exact amount + UTR match before access unlocks; screenshots are never accepted as proof.
+Made for users worldwide. Sign in with email/password (no OTP) or continue as guest. Pricing: free trial for now, paid plans coming soon — no amount to pay today.
 
 Honest limits: this is a working on-device app/demo. Records are stored locally on your device (no cloud sync yet), demo/sample entries are labelled in the app, and real partner/backend features are pilot steps. No fake users, ratings or income claims.
 
