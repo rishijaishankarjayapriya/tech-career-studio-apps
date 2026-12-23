@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ]; then
-            echo "::error::Missing secret ANDROID_KEYSTORE_PASSWORD. Add it: Settings > Secrets and variables > Actions. New 12+ char password, save it yourself."
+            echo "::error::Missing secret ANDROID_KEYSTORE_PASSWORD. Add it: Settings > Secrets and variables > Actions > New repository secret."
             exit 1
           fi
           if [ "${#ANDROID_KEYSTORE_PASSWORD}" -lt 12 ]; then
@@ -60,31 +60,39 @@ jobs:
           KEYSTORE_PATH="$RUNNER_TEMP/tcs-upload.keystore"
           echo "generated=false" >> "$GITHUB_OUTPUT"
           if [ -f "$KEYSTORE_ENC_PATH" ]; then
+            echo "Decrypting existing encrypted upload keystore..."
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$KEYSTORE_ENC_PATH" -out "$KEYSTORE_PATH" -pass env:ANDROID_KEYSTORE_PASSWORD
           else
-            keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 10000 -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEYSTORE_PASSWORD" -dname "CN=Rishi Jaishankar Jayapriya, O=Tech Career Studio, L=Salem, ST=Tamil Nadu, C=IN"
+            echo "Generating ONE shared upload keystore (first run)..."
             mkdir -p "$(dirname "$KEYSTORE_ENC_PATH")"
-            openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in "$KEYSTORE_PATH" -out "$KEYSTORE_ENC_PATH" -pass env:ANDROID_KEYSTORE_PASSWORD
+            keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -storetype PKCS12 \
+              -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEYSTORE_PASSWORD" \
+              -dname "CN=Rishi Jaishankar Jayapriya, O=Tech Career Studio, C=IN"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$KEYSTORE_PATH" -out "$KEYSTORE_ENC_PATH" -pass env:ANDROID_KEYSTORE_PASSWORD
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$KEYSTORE_ENC_PATH"
+            git commit -m "Add encrypted shared TCS upload keystore"
+            git push origin HEAD:main
             echo "generated=true" >> "$GITHUB_OUTPUT"
           fi
-          SHA=$(keytool -list -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -storepass "$ANDROID_KEYSTORE_PASSWORD" | grep -i "SHA256:" | head -1 | sed 's/.*SHA256: *//')
-          echo "Upload-key SHA-256 (public, for assetlinks.json): $SHA"
+          echo "Upload-key certificate SHA-256 fingerprint:"
+          keytool -list -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -storepass "$ANDROID_KEYSTORE_PASSWORD" | grep -E "SHA256:" | head -1 | tee "$RUNNER_TEMP/sha256.txt"
+          SHA=$(sed -E 's/.*SHA256:[[:space:]]*//' "$RUNNER_TEMP/sha256.txt")
           echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
-      - name: Commit encrypted keystore (first run only)
-        if: steps.keystore.outputs.generated == 'true'
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$KEYSTORE_ENC_PATH"
-          git commit -m "Add encrypted TCS apps upload keystore [skip ci]"
-          git push origin "HEAD:${{ github.ref_name }}"
-      - uses: actions/upload-artifact@v4
+          {
+            echo "### TCS shared upload key"
+            echo "- Alias: \`$KEY_ALIAS\`"
+            echo "- Upload-key SHA-256: \`$SHA\`"
+            echo "- Encrypted keystore: \`$KEYSTORE_ENC_PATH\` (committed on first run)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload encrypted keystore as artifact (backup copy)
+        uses: actions/upload-artifact@v4
         with:
           name: tcs-encrypted-keystore
-          path: keystore/tcs-upload.keystore.enc
+          path: ${{ env.KEYSTORE_ENC_PATH }}
           if-no-files-found: error
-          retention-days: 7
 
   build:
     name: Build ${{ matrix.slug }} AAB
@@ -116,64 +124,88 @@ jobs:
           - neonsnake
           - balldrop
     steps:
-      - uses: actions/checkout@v4
-      - name: Skip if only_app set and not matching
+      - name: Skip if only_app set and not this slug
         id: gate
         run: |
           if [ -n "${{ inputs.only_app }}" ] && [ "${{ inputs.only_app }}" != "${{ matrix.slug }}" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping ${{ matrix.slug }} (only_app=${{ inputs.only_app }})"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          ref: main
       - uses: actions/setup-java@v4
-        if: steps.gate.outputs.skip == 'false'
+        if: steps.gate.outputs.skip != 'true'
         with:
           distribution: temurin
           java-version: "21"
-      - name: Set up Android SDK (platform 36)
-        if: steps.gate.outputs.skip == 'false'
-        uses: android-actions/setup-android@v3
-        with:
-          packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
       - uses: gradle/actions/setup-gradle@v4
-        if: steps.gate.outputs.skip == 'false'
-        with:
-          gradle-version: "8.14.3"
-      - uses: actions/download-artifact@v4
-        if: steps.gate.outputs.skip == 'false'
-        with:
-          name: tcs-encrypted-keystore
-          path: keystore-dl
-      - name: Decrypt keystore + ensure wrapper
-        if: steps.gate.outputs.skip == 'false'
+        if: steps.gate.outputs.skip != 'true'
+      - name: Decrypt shared upload keystore
+        if: steps.gate.outputs.skip != 'true'
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-          ENC=$(find keystore-dl -name '*.enc' | head -1)
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ENC" -out "$RUNNER_TEMP/tcs-upload.keystore" -pass env:ANDROID_KEYSTORE_PASSWORD
-          cd "${{ matrix.slug }}/android"
-          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
-            gradle wrapper --gradle-version 8.14.3 --distribution-type bin
-          fi
+          test -f "$KEYSTORE_ENC_PATH"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$KEYSTORE_ENC_PATH" -out "$RUNNER_TEMP/tcs-upload.keystore" -pass env:ANDROID_KEYSTORE_PASSWORD
       - name: Build signed release bundle
-        if: steps.gate.outputs.skip == 'false'
+        if: steps.gate.outputs.skip != 'true'
         working-directory: ${{ matrix.slug }}/android
         env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/tcs-upload.keystore
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: tcs-upload
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: ./gradlew bundleRelease --stacktrace
-      - name: Verify + upload AAB artifact
-        if: steps.gate.outputs.skip == 'false'
         run: |
-          ls -lh "${{ matrix.slug }}/android/app/build/outputs/bundle/release/"
-          sha256sum "${{ matrix.slug }}/android/app/build/outputs/bundle/release/"*.aab
+          set -euo pipefail
+          export TCS_KEYSTORE_PATH="$RUNNER_TEMP/tcs-upload.keystore"
+          export TCS_KEY_ALIAS="$KEY_ALIAS"
+          export TCS_KEYSTORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          export TCS_KEY_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          # Capacitor android projects ship gradlew; generate wrapper if missing.
+          if [ ! -x ./gradlew ]; then
+            gradle wrapper --gradle-version 8.14.3 --distribution-type bin
+          fi
+          ./gradlew --no-daemon bundleRelease --stacktrace
+      - name: Verify + upload AAB artifact
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          AAB="${{ matrix.slug }}/android/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$AAB"
+          ls -lh "$AAB"
+          mkdir -p dist
+          cp "$AAB" "dist/${{ matrix.slug }}-release.aab"
+          jarsigner -verify -verbose -certs "$AAB" | tail -20 || true
       - uses: actions/upload-artifact@v4
-        if: steps.gate.outputs.skip == 'false'
+        if: steps.gate.outputs.skip != 'true'
         with:
           name: ${{ matrix.slug }}-release-aab
-          path: ${{ matrix.slug }}/android/app/build/outputs/bundle/release/*.aab
+          path: dist/${{ matrix.slug }}-release.aab
           if-no-files-found: error
-          retention-days: 30
+
+  release:
+    name: Publish AABs to GitHub Release aabs-v1.0.0
+    needs: [prepare-keystore, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*-release-aab"
+          path: dist
+          merge-multiple: true
+      - name: Create/update release with all AABs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls -lh dist
+          count=$(find dist -maxdepth 1 -name '*.aab' | wc -l)
+          echo "AAB count: $count"
+          test "$count" -ge 1
+          if gh release view aabs-v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload aabs-v1.0.0 dist/*.aab --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create aabs-v1.0.0 dist/*.aab --repo "$GITHUB_REPOSITORY" --title "TCS apps AABs v1.0.0" --notes "Signed release AABs for 21 TCS apps. Upload-key SHA-256: ${{ needs.prepare-keystore.outputs.sha256 }}"
+          fi
