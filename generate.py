@@ -1,22 +1,10 @@
 #!/usr/bin/env python3
-"""Generate Play Store closed-testing prep for 20 Tech Career Studio apps.
+"""Generate Play Store closed-testing prep for 21 Tech Career Studio apps.
 Preparation only: no upload, no push, no secrets. Re-run safe (idempotent).
 Pattern mirrors Neon Wars AR TWA (androidbrowserhelper 2.6.2, AGP 8.13.0,
 minSdk 23, target/compile 36, one ANDROID_KEYSTORE_PASSWORD secret).
-
-Modes:
-  python3 generate.py
-      Full local mode: android projects, web privacy/manifest/icon injection
-      under ~/workspace/tech-career-studio/<slug>/, listings, promo assets,
-      workflow + README under ~/workspace/mate-play/.
-  python3 generate.py --assets-only [--app <slug>] [--out <dir>]
-      CI mode (text-only repo): regenerate ONLY the PNG assets (android
-      launcher/splash icons, icon-512, feature graphic, screenshots) into
-      <out>/<slug>/... where <out> defaults to this script's folder (repo
-      root). Needs no web folders; writes no text files. The GitHub repo
-      stores text only (*.png gitignored); CI runs this before gradle.
 """
-import argparse, json, os, shutil, textwrap
+import json, os, shutil, textwrap
 from PIL import Image, ImageDraw, ImageFont
 
 HOME = os.path.expanduser("~")
@@ -46,6 +34,7 @@ APPS = [
  ("medistock","MediStock","MediStock: Pharmacy Stock","Medicine stock, expiry alerts, billing & refill reminders.","Medical","#042f2e","#5eead4","MS","Stock. Expiry. Bill.","Medicine stock search, expiry and low-stock alerts, billing with prescription confirmation, refill WhatsApp reminders, supplier list. No medical advice.","18+","Trial Rs.10.xx/1 day, Pilot Rs.499/mo, Popular Rs.999/mo, Pro Rs.1,499/mo"),
  ("wedplan","WedPlan","WedPlan: Wedding Planner","Wedding budget, vendors, guest list & invitation maker.","Lifestyle","#3f1d2e","#fda4af","WP","Wedding planning, stress-free.","Budget planner by category, vendor checklist, guest list, invitation card maker with print, wedding countdown.","18+","Trial Rs.10.xx/1 day, Pilot Rs.499, Popular Rs.999, Pro Rs.1,999"),
  ("turfbook","TurfBook","TurfBook: Turf Booking","Book football & box cricket turfs, slots & cost splitter.","Sports","#052e16","#a3e635","TB","Every turf in one app.","All turfs in one app: search/filter, hourly slot booking with advance, team cost splitter, opponent/need-players finder, tournament enquiry, owner add-turf and day summary. Demo partners labelled.","18+","Players book free in pilot; owner Trial Rs.10.xx, Pilot Rs.499/mo, Popular Rs.999/mo, Pro Rs.1,499/mo + booking commission"),
+ ("payvoice","PayVoice","PayVoice: UPI Soundbox","UPI soundbox voice announcements in 48 languages.","Business","#022c22","#34d399","PV","Hear every payment aloud.","Shop UPI ID setup, dynamic amount QR and static poster, loud voice announcement in 48 languages (English default), payment history and daily total, counter mode. Manual confirm: plain UPI ID has no webhook, automatic detection needs bank/provider API.","18+","Trial Rs.10.xx/1 day, Pilot Rs.199/mo, Popular Rs.499/mo, Pro Rs.999/mo"),
  ("towerstack","TowerStack","TowerStack: Stacking Game","Stack blocks perfectly, build the tallest tower, beat score.","Casual","#1e1b4b","#818cf8","TS","Stack it. Build it tall.","Tower stacking game: time your tap, slice the overhang, perfect drops grow the block back, combo streaks, best score saved on device. Guest play, no ads.","13+","Free guest play in closed testing; optional plans Trial Rs.10.xx, Pilot/Popular/Pro as shown in app"),
  ("neonsnake","NeonSnake","NeonSnake: Snake Arena","Neon snake arena: eat, grow long, survive the arena.","Arcade","#030712","#22d3ee","NS","Neon snake. Arena survival.","Neon snake arena game: smooth controls, grow by eating, avoid walls and rivals, speed boost, best score saved on device. Guest play, no ads.","13+","Free guest play in closed testing; optional plans Trial Rs.10.xx, Pilot/Popular/Pro as shown in app"),
  ("balldrop","BallDrop","BallDrop: Tower Game","Rotate the tower, drop the ball, avoid danger zones.","Casual","#2e1065","#f472b6","BD","Rotate. Drop. Score.","Ball-drop tower game: rotate the tower, fall through gaps, smash platforms on streaks, avoid danger zones, levels and best score on device. Guest play, no ads.","13+","Free guest play in closed testing; optional plans Trial Rs.10.xx, Pilot/Popular/Pro as shown in app"),
@@ -53,10 +42,7 @@ APPS = [
 GAMES = {"towerstack","neonsnake","balldrop"}
 
 def hx(c): return tuple(int(c[i:i+2],16) for i in (1,3,5))
-def font(sz,bold=True):
-    for p in ([FONT_B,FONT_R] if bold else [FONT_R,FONT_B]):
-        if os.path.exists(p): return ImageFont.truetype(p, sz)
-    return ImageFont.load_default(size=sz)  # Pillow>=10 fallback if DejaVu missing
+def font(sz,bold=True): return ImageFont.truetype(FONT_B if bold else FONT_R, sz)
 def w(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path,"w",encoding="utf-8") as f: f.write(content)
@@ -325,39 +311,12 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
 </resources>
 ''')
     w(f"{root}/app/src/main/res/xml/filepaths.xml",'<?xml version="1.0" encoding="utf-8"?>\n<paths><files-path name="files" path="." /></paths>\n')
-    android_assets(app, root)
-
-def android_assets(app, android_root):
-    """PNGs inside <slug>/android/: launcher icons (5 densities) + splash."""
-    slug,name,_,_,_,dark,accent,ini,tag,*_ = app
     ic=icon_img(app)
     for d,sz in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
-        base=f"{android_root}/app/src/main/res/mipmap-{d}"; os.makedirs(base,exist_ok=True)
+        base=f"{root}/app/src/main/res/mipmap-{d}"; os.makedirs(base,exist_ok=True)
         ic.resize((sz,sz)).save(f"{base}/ic_launcher.png"); ic.resize((sz,sz)).save(f"{base}/ic_launcher_round.png")
     sp=Image.new("RGB",(1080,1920),hx(dark)); sp.paste(ic.resize((560,560)),(260,620))
-    os.makedirs(f"{android_root}/app/src/main/res/drawable",exist_ok=True)
-    sp.save(f"{android_root}/app/src/main/res/drawable/splash.png")
-
-def app_assets(app, out_root):
-    """All PNGs for one app under <out_root>/<slug>/ (CI --assets-only mode).
-    Returns number of PNG files written (15 per app)."""
-    slug=app[0]; base=f"{out_root}/{slug}"; os.makedirs(base,exist_ok=True)
-    icon_img(app).save(f"{base}/icon-512.png")
-    feature_img(app).save(f"{base}/feature-graphic.png")
-    shot_img(app,1).save(f"{base}/screenshot-1.png")
-    shot_img(app,2).save(f"{base}/screenshot-2.png")
-    android_assets(app, f"{base}/android")
-    return 15
-
-def assets_only(only=None, out=None):
-    """CI mode: regenerate PNGs into the repo checkout; no web folders needed."""
-    root = os.path.abspath(out) if out else os.path.dirname(os.path.abspath(__file__))
-    apps = [a for a in APPS if not only or a[0]==only]
-    if not apps: raise SystemExit(f"unknown slug: {only}")
-    total=0
-    for app in apps:
-        total += app_assets(app, root); print(app[0],"assets ok")
-    print(f"assets-only: {total} PNGs for {len(apps)} app(s) under {root}")
+    os.makedirs(f"{root}/app/src/main/res/drawable",exist_ok=True); sp.save(f"{root}/app/src/main/res/drawable/splash.png")
 
 def main():
     for app in APPS:
@@ -378,7 +337,11 @@ def main():
                 inject='<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-512.png"><meta name="theme-color" content="'+dark+'">'
                 html=html.replace("</head>",inject+"</head>",1) if "</head>" in html else inject+html
                 open(idx,"w",encoding="utf-8").write(html)
-        app_assets(app, OUT)
+        os.makedirs(f"{OUT}/{slug}",exist_ok=True)
+        icon_img(app).save(f"{OUT}/{slug}/icon-512.png")
+        feature_img(app).save(f"{OUT}/{slug}/feature-graphic.png")
+        shot_img(app,1).save(f"{OUT}/{slug}/screenshot-1.png")
+        shot_img(app,2).save(f"{OUT}/{slug}/screenshot-2.png")
         game = slug in GAMES
         w(f"{OUT}/{slug}/LISTING.md",LISTING.format(
             name=name,slug=slug,url=url,cat=cat,title=title,short=short,tag=tag,feats=feats,
@@ -390,26 +353,23 @@ def main():
         print(slug,"ok",len(title),len(short))
     # matrix workflow (repo root = this prep folder contents)
     slugs="\n".join(f"          - {a[0]}" for a in APPS)
-    workflow=f'''name: Android release AABs (TCS apps, 20 apps)
+    workflow=f'''name: Android release AABs (TCS apps, 21 apps)
 
-# ONE secret for all 20 apps: ANDROID_KEYSTORE_PASSWORD (12+ chars, new password,
+# ONE secret for all 21 apps: ANDROID_KEYSTORE_PASSWORD (12+ chars, new password,
 # different from other apps, saved by Rishi in a password manager, never in chat).
 # First manual run from main: the prepare-keystore job generates ONE upload
-# keystore (alias tcs-upload, shared by all 20 apps), encrypts it with that
+# keystore (alias tcs-upload, shared by all 21 apps), encrypts it with that
 # password (AES-256-CBC/PBKDF2) and commits ONLY keystore/tcs-upload.keystore.enc.
 # Later runs decrypt and reuse the same upload key. Never change/delete the
 # secret after the first successful run or Play updates will be rejected.
 # Repo layout assumed: this prep folder is the repo root, this file lives
 # at .github/workflows/android-release.yml, apps at <slug>/android/.
-# TEXT-ONLY repo: no PNGs are committed (*.png in .gitignore). Each build job
-# regenerates its app's PNG assets with generate.py --assets-only (Python +
-# Pillow) before gradle. Only the encrypted keystore is ever committed by CI.
 
 on:
   workflow_dispatch:
     inputs:
       only_app:
-        description: "Build only this slug (blank = all 20)"
+        description: "Build only this slug (blank = all 21)"
         required: false
         type: string
 
@@ -500,16 +460,6 @@ jobs:
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-python@v5
-        if: steps.gate.outputs.skip == 'false'
-        with:
-          python-version: "3.12"
-      - name: Regenerate PNG assets (text-only repo)
-        if: steps.gate.outputs.skip == 'false'
-        run: |
-          python -m pip install --quiet Pillow
-          python3 generate.py --assets-only --app ${{{{ matrix.slug }}}}
-          ls -lh ${{{{ matrix.slug }}}}/icon-512.png ${{{{ matrix.slug }}}}/android/app/src/main/res/drawable/splash.png
       - uses: actions/setup-java@v4
         if: steps.gate.outputs.skip == 'false'
         with:
@@ -565,7 +515,7 @@ jobs:
 '''
     w(f"{OUT}/android-release.yml",workflow)
     rows="\n".join(f"| {a[1]} | `{a[0]}` | com.rishijaishankarjayapriya.{a[0]} | {a[4]} | {a[2]} |" for a in APPS)
-    readme=f'''# TCS Apps Play Prep — Play Store closed-testing prep (20 apps)
+    readme=f'''# TCS Apps Play Prep — Play Store closed-testing prep (21 apps)
 
 Preparation only. Nothing here is uploaded to Play or pushed to GitHub yet.
 17 business apps + 3 games (TowerStack, NeonSnake, BallDrop). English global brand names, no AI/Mate branding.
@@ -587,15 +537,15 @@ Preparation only. Nothing here is uploaded to Play or pushed to GitHub yet.
 3. Rishi personally adds ONE repo secret: `ANDROID_KEYSTORE_PASSWORD`
    (new 12+ char password, different from other apps, saved in his password
    manager, never shared in chat). One shared upload key (alias tcs-upload)
-   signs all 20 apps.
+   signs all 21 apps.
 4. Run the workflow manually from main (workflow_dispatch). First run
    generates + commits only the encrypted keystore
    `keystore/tcs-upload.keystore.enc`, prints the upload-key SHA-256, and
-   builds 20 signed AAB artifacts (`<slug>-release-aab`). Use `only_app`
+   builds 21 signed AAB artifacts (`<slug>-release-aab`). Use `only_app`
    input to rebuild a single app later. Never change/delete the secret.
 5. assetlinks: merge into https://{HOST}/.well-known/assetlinks.json WITHOUT
    overwriting existing apps (Rishu/KadaiMate/Agent Bazaar/TCS/Neon Wars).
-   For EACH of the 20 packages add an entry with BOTH fingerprints:
+   For EACH of the 21 packages add an entry with BOTH fingerprints:
    the shared upload-key SHA-256 from the workflow log AND that app's Play
    App Signing SHA-256 (Play Console > app > App integrity). Until merged,
    TWAs may show a URL bar.
@@ -620,29 +570,13 @@ Play Billing in Android builds, UPI web-only with free Play build, or
 knowingly accept the risk. Never declare "no in-app purchases" while the
 UPI buy flow is visible.
 
-## Text-only repo / PNG assets
-The GitHub repo stores TEXT ONLY (connector push is UTF-8): all PNGs are
-gitignored and NOT committed. CI regenerates each app's PNGs (launcher/splash
-icons, icon-512, feature graphic, screenshots) in every build job via
-`python3 generate.py --assets-only --app <slug>` (Python + Pillow) before
-gradle. CI commits only the encrypted keystore, never PNGs.
-
 ## Regenerate
-`python3 generate.py` (full local mode) rebuilds all android projects,
-privacy/manifest/icons, listings, promo assets and the workflow. It only
-adds manifest/icon links to index.html heads if missing.
-`python3 generate.py --assets-only [--app <slug>]` regenerates PNGs only,
-into this folder, with no web folders needed (CI mode).
+`python3 generate.py` rebuilds all android projects, privacy/manifest/icons,
+listings, promo assets and the workflow. It only adds manifest/icon links to
+index.html heads if missing.
 '''
     w(f"{OUT}/README.md",readme)
     print("workflow+readme ok", len(APPS),"apps")
 
 if __name__=="__main__":
-    ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--assets-only",action="store_true",
-                    help="CI mode: regenerate PNG assets only, into repo root")
-    ap.add_argument("--app",default=None,help="only this slug (assets-only)")
-    ap.add_argument("--out",default=None,help="assets output root (default: script folder)")
-    a=ap.parse_args()
-    if a.assets_only: assets_only(only=a.app, out=a.out)
-    else: main()
+    main()

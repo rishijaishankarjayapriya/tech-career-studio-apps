@@ -1,4 +1,4 @@
-# TCS Apps Play Prep — Play Store closed-testing prep (20 apps)
+# TCS Apps Play Prep — Play Store closed-testing prep (21 apps)
 
 Preparation only. Nothing here is uploaded to Play or pushed to GitHub yet.
 17 business apps + 3 games (TowerStack, NeonSnake, BallDrop). English global brand names, no AI/Mate branding.
@@ -22,6 +22,7 @@ Preparation only. Nothing here is uploaded to Play or pushed to GitHub yet.
 | MediStock | `medistock` | com.rishijaishankarjayapriya.medistock | Medical | MediStock: Pharmacy Stock |
 | WedPlan | `wedplan` | com.rishijaishankarjayapriya.wedplan | Lifestyle | WedPlan: Wedding Planner |
 | TurfBook | `turfbook` | com.rishijaishankarjayapriya.turfbook | Sports | TurfBook: Turf Booking |
+| PayVoice | `payvoice` | com.rishijaishankarjayapriya.payvoice | Business | PayVoice: UPI Soundbox |
 | TowerStack | `towerstack` | com.rishijaishankarjayapriya.towerstack | Casual | TowerStack: Stacking Game |
 | NeonSnake | `neonsnake` | com.rishijaishankarjayapriya.neonsnake | Arcade | NeonSnake: Snake Arena |
 | BallDrop | `balldrop` | com.rishijaishankarjayapriya.balldrop | Casual | BallDrop: Tower Game |
@@ -39,15 +40,15 @@ Preparation only. Nothing here is uploaded to Play or pushed to GitHub yet.
 3. Rishi personally adds ONE repo secret: `ANDROID_KEYSTORE_PASSWORD`
    (new 12+ char password, different from other apps, saved in his password
    manager, never shared in chat). One shared upload key (alias tcs-upload)
-   signs all 20 apps.
+   signs all 21 apps.
 4. Run the workflow manually from main (workflow_dispatch). First run
    generates + commits only the encrypted keystore
    `keystore/tcs-upload.keystore.enc`, prints the upload-key SHA-256, and
-   builds 20 signed AAB artifacts (`<slug>-release-aab`). Use `only_app`
+   builds 21 signed AAB artifacts (`<slug>-release-aab`). Use `only_app`
    input to rebuild a single app later. Never change/delete the secret.
 5. assetlinks: merge into https://rishijaishankarjayapriya.github.io/.well-known/assetlinks.json WITHOUT
    overwriting existing apps (Rishu/KadaiMate/Agent Bazaar/TCS/Neon Wars).
-   For EACH of the 20 packages add an entry with BOTH fingerprints:
+   For EACH of the 21 packages add an entry with BOTH fingerprints:
    the shared upload-key SHA-256 from the workflow log AND that app's Play
    App Signing SHA-256 (Play Console > app > App integrity). Until merged,
    TWAs may show a URL bar.
@@ -72,16 +73,7 @@ Play Billing in Android builds, UPI web-only with free Play build, or
 knowingly accept the risk. Never declare "no in-app purchases" while the
 UPI buy flow is visible.
 
-## Text-only repo / PNG assets
-The GitHub repo stores TEXT ONLY (connector push is UTF-8): all PNGs are
-gitignored and NOT committed. CI regenerates each app's PNGs (launcher/splash
-icons, icon-512, feature graphic, screenshots) in every build job via
-`python3 generate.py --assets-only --app <slug>` (Python + Pillow) before
-gradle. CI commits only the encrypted keystore, never PNGs.
-
 ## Regenerate
-`python3 generate.py` (full local mode) rebuilds all android projects,
-privacy/manifest/icons, listings, promo assets and the workflow. It only
-adds manifest/icon links to index.html heads if missing.
-`python3 generate.py --assets-only [--app <slug>]` regenerates PNGs only,
-into this folder, with no web folders needed (CI mode).
+`python3 generate.py` rebuilds all android projects, privacy/manifest/icons,
+listings, promo assets and the workflow. It only adds manifest/icon links to
+index.html heads if missing.
