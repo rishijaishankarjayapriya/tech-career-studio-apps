@@ -1,6 +1,9 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
 
-// PayVoice — Trusted Web Activity wrapping https://rishijaishankarjayapriya.github.io/tech-career-studio/payvoice/
+// PayVoice — native UPI soundbox. Automatic announce via
+// NotificationListenerService; QR/poster/history WebView loads
+// https://rishijaishankarjayapriya.github.io/tech-career-studio/payvoice/
 android {
     namespace "com.rishijaishankarjayapriya.payvoice"
     compileSdk 36
@@ -22,10 +25,13 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    kotlinOptions { jvmTarget = '17' }
     lint { checkReleaseBuilds false }
 }
 
 dependencies {
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.0.21'
+    // Legacy TWA LauncherActivity.java may still exist in repo until deleted via web UI; keep dep so CI compiles.
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
 }
 
