@@ -1,23 +1,20 @@
-name: Android release AABs (TCS apps, 20 apps)
+name: Android release AABs (TCS apps, 21 apps)
 
-# ONE secret for all 20 apps: ANDROID_KEYSTORE_PASSWORD (12+ chars, new password,
+# ONE secret for all 21 apps: ANDROID_KEYSTORE_PASSWORD (12+ chars, new password,
 # different from other apps, saved by Rishi in a password manager, never in chat).
 # First manual run from main: the prepare-keystore job generates ONE upload
-# keystore (alias tcs-upload, shared by all 20 apps), encrypts it with that
+# keystore (alias tcs-upload, shared by all 21 apps), encrypts it with that
 # password (AES-256-CBC/PBKDF2) and commits ONLY keystore/tcs-upload.keystore.enc.
 # Later runs decrypt and reuse the same upload key. Never change/delete the
 # secret after the first successful run or Play updates will be rejected.
 # Repo layout assumed: this prep folder is the repo root, this file lives
 # at .github/workflows/android-release.yml, apps at <slug>/android/.
-# TEXT-ONLY repo: no PNGs are committed (*.png in .gitignore). Each build job
-# regenerates its app's PNG assets with generate.py --assets-only (Python +
-# Pillow) before gradle. Only the encrypted keystore is ever committed by CI.
 
 on:
   workflow_dispatch:
     inputs:
       only_app:
-        description: "Build only this slug (blank = all 20)"
+        description: "Build only this slug (blank = all 21)"
         required: false
         type: string
 
@@ -114,6 +111,7 @@ jobs:
           - medistock
           - wedplan
           - turfbook
+          - payvoice
           - towerstack
           - neonsnake
           - balldrop
@@ -127,16 +125,6 @@ jobs:
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-python@v5
-        if: steps.gate.outputs.skip == 'false'
-        with:
-          python-version: "3.12"
-      - name: Regenerate PNG assets (text-only repo)
-        if: steps.gate.outputs.skip == 'false'
-        run: |
-          python -m pip install --quiet Pillow
-          python3 generate.py --assets-only --app ${{ matrix.slug }}
-          ls -lh ${{ matrix.slug }}/icon-512.png ${{ matrix.slug }}/android/app/src/main/res/drawable/splash.png
       - uses: actions/setup-java@v4
         if: steps.gate.outputs.skip == 'false'
         with:
