@@ -1,6 +1,6 @@
 apply plugin: 'com.android.application'
 
-// HireSpark — Trusted Web Activity wrapping https://rishijaishankarjayapriya.github.io/tech-career-studio/hirespark/
+// HireSpark — Trusted Web Activity wrapping https://rishijaishankarjayapriya.github.io/virelion-technologies/hirespark/
 android {
     namespace "com.rishijaishankarjayapriya.hirespark"
     compileSdk 36
