@@ -177,3 +177,55 @@ jobs:
           path: ${{ matrix.slug }}/android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    name: Publish AABs to GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # No merge-multiple: every artifact contains app-release.aab, so merging
+      # into one folder would overwrite. Per-artifact folders let us rename
+      # each bundle to <slug>.aab for direct download / Play upload.
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*-release-aab"
+          path: aabs-raw
+      - name: Rename AABs to <slug>.aab + checksums
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for dir in aabs-raw/*-release-aab; do
+            slug="$(basename "$dir" | sed 's/-release-aab$//')"
+            aab="$(find "$dir" -name '*.aab' | head -1)"
+            if [ -z "$aab" ]; then
+              echo "::error::No .aab found in artifact $dir"
+              exit 1
+            fi
+            cp "$aab" "dist/${slug}.aab"
+          done
+          count="$(ls dist/*.aab | wc -l)"
+          echo "Collected $count AAB(s):"
+          ls -lh dist/
+          if [ -z "${{ inputs.only_app }}" ] && [ "$count" -ne 21 ]; then
+            echo "::error::Expected 21 AABs for a full run, got $count"
+            exit 1
+          fi
+          (cd dist && sha256sum *.aab > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - name: Create/update GitHub Release aabs-v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view aabs-v1.0.0 --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload aabs-v1.0.0 dist/*.aab dist/SHA256SUMS.txt \
+              --repo "${{ github.repository }}" --clobber
+          else
+            gh release create aabs-v1.0.0 dist/*.aab dist/SHA256SUMS.txt \
+              --repo "${{ github.repository }}" \
+              --target "${{ github.sha }}" \
+              --title "TCS apps AABs v1.0.0" \
+              --notes "Signed release AABs for all 21 Tech Career Studio apps (versionCode 1 / 1.0.0), one <slug>.aab per app plus SHA256SUMS.txt. Download directly for Play Console closed-testing upload."
+          fi
+          echo "Release: https://github.com/${{ github.repository }}/releases/tag/aabs-v1.0.0"
