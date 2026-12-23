@@ -2,8 +2,8 @@
 
 - Package: `com.rishijaishankarjayapriya.studynest`
 - Version: 1 (1.0.0), minSdk 23, target/compile SDK 36
-- Web app (TWA start URL): https://rishijaishankarjayapriya.github.io/tech-career-studio/studynest/
-- Privacy policy: https://rishijaishankarjayapriya.github.io/tech-career-studio/studynest/privacy.html
+- Web app (TWA start URL): https://rishijaishankarjayapriya.github.io/virelion-technologies/studynest/
+- Privacy policy: https://rishijaishankarjayapriya.github.io/virelion-technologies/studynest/privacy.html
 - Category: Education
 - Countries: Worldwide, all countries EXCEPT South Korea (177 targeted; South Korea excluded — do not add). FamPay UPI payment works in India; global users use guest/demo.
 - Track: Closed testing - Alpha, tester list: **Rishu closed testers**
