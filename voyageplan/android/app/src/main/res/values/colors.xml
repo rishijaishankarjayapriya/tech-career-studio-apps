@@ -3,4 +3,5 @@
     <color name="statusBarColor">#082f49</color>
     <color name="navigationBarColor">#082f49</color>
     <color name="splashBackground">#082f49</color>
+    <color name="ic_launcher_background">#082f49</color>
 </resources>

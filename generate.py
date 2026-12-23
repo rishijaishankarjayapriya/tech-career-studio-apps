@@ -152,6 +152,77 @@ First closed-testing release of {name}: {short}
 - PLAY BILLING RISK: in-app digital unlocks via FamPay UPI bypass Play Billing — closed-testing risk accepted for now; decide Play Billing vs web-only UPI before production. Do NOT declare "no in-app purchases" while the UPI buy flow is visible.
 """
 
+def _fg_xml(accent):
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<!-- Text-only vector launcher foreground (no PNG needed in CI). Product of Tech Career Studio. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="{accent}" android:strokeWidth="5"
+        android:fillColor="#00000000"
+        android:pathData="M54,16 a38,38 0 1,0 0.01,0 Z" />
+    <path android:fillColor="{accent}"
+        android:pathData="M54,30 L60.5,47 L78,47.5 L64,58 L69,75 L54,65.5 L39,75 L44,58 L30,47.5 L47.5,47 Z" />
+    <path android:fillColor="#ffffff"
+        android:pathData="M54,46 a8,8 0 1,0 0.01,0 Z" />
+</vector>
+"""
+
+def _icon_xml(dark, accent, round_=False):
+    bg = (f'<path android:fillColor="{dark}" android:pathData="M54,2 a52,52 0 1,0 0.01,0 Z" />' if round_
+          else f'<path android:fillColor="{dark}" android:pathData="M0,0h108v108h-108z" />')
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<!-- Text-only vector launcher icon, works minSdk 23+. Product of Tech Career Studio. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    {bg}
+    <path android:strokeColor="{accent}" android:strokeWidth="5"
+        android:fillColor="#00000000"
+        android:pathData="M54,16 a38,38 0 1,0 0.01,0 Z" />
+    <path android:fillColor="{accent}"
+        android:pathData="M54,30 L60.5,47 L78,47.5 L64,58 L69,75 L54,65.5 L39,75 L44,58 L30,47.5 L47.5,47 Z" />
+    <path android:fillColor="#ffffff"
+        android:pathData="M54,46 a8,8 0 1,0 0.01,0 Z" />
+</vector>
+"""
+
+def _splash_xml(dark):
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<!-- Text-only splash (layer-list + vector), no PNG needed in CI. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="{dark}" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_launcher_foreground"
+        android:width="192dp" android:height="192dp"
+        android:gravity="center" />
+</layer-list>
+"""
+
+_ADAPT_XML = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>
+"""
+
+def text_icon_resources(root, dark, accent):
+    """Launcher/splash as TEXT resources only: the GitHub repo is a UTF-8
+    snapshot, PNG mipmaps never reach CI (AAPT: mipmap/ic_launcher not found).
+    Manifest points at @drawable/ic_launcher (vector, minSdk 23-safe);
+    adaptive-icon XML is included for API 26+ launchers."""
+    res = f"{root}/app/src/main/res"
+    w(f"{res}/drawable/ic_launcher.xml", _icon_xml(dark, accent))
+    w(f"{res}/drawable/ic_launcher_round.xml", _icon_xml(dark, accent, True))
+    w(f"{res}/drawable/ic_launcher_foreground.xml", _fg_xml(accent))
+    w(f"{res}/drawable/splash.xml", _splash_xml(dark))
+    w(f"{res}/mipmap-anydpi-v26/ic_launcher.xml", _ADAPT_XML)
+    w(f"{res}/mipmap-anydpi-v26/ic_launcher_round.xml", _ADAPT_XML)
+
+
 def android_project(app):
     slug,name,title,short,cat,dark,accent,ini,tag,feats,aud,pricing = app
     pkg=f"com.rishijaishankarjayapriya.{slug}"; url=f"{BASE}/{slug}/"
@@ -230,8 +301,8 @@ gradle.taskGraph.whenReady {{ graph ->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="@string/app_name"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher_round"
         android:allowBackup="false"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
@@ -299,6 +370,7 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
     <color name="statusBarColor">{dark}</color>
     <color name="navigationBarColor">{dark}</color>
     <color name="splashBackground">{dark}</color>
+    <color name="ic_launcher_background">{dark}</color>
 </resources>
 ''')
     w(f"{root}/app/src/main/res/values/styles.xml",f'''<?xml version="1.0" encoding="utf-8"?>
@@ -311,12 +383,7 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
 </resources>
 ''')
     w(f"{root}/app/src/main/res/xml/filepaths.xml",'<?xml version="1.0" encoding="utf-8"?>\n<paths><files-path name="files" path="." /></paths>\n')
-    ic=icon_img(app)
-    for d,sz in {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}.items():
-        base=f"{root}/app/src/main/res/mipmap-{d}"; os.makedirs(base,exist_ok=True)
-        ic.resize((sz,sz)).save(f"{base}/ic_launcher.png"); ic.resize((sz,sz)).save(f"{base}/ic_launcher_round.png")
-    sp=Image.new("RGB",(1080,1920),hx(dark)); sp.paste(ic.resize((560,560)),(260,620))
-    os.makedirs(f"{root}/app/src/main/res/drawable",exist_ok=True); sp.save(f"{root}/app/src/main/res/drawable/splash.png")
+    text_icon_resources(root, dark, accent)  # text-only; PNG icons are Play assets, not CI resources
 
 def main():
     for app in APPS:
