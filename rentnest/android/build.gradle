@@ -1,0 +1,7 @@
+// Top-level build file. Versions mirror Neon Wars AR / other Tech Career Studio apps.
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies { classpath 'com.android.tools.build:gradle:8.13.0' }
+}
+allprojects { repositories { google(); mavenCentral() } }
+task clean(type: Delete) { delete rootProject.buildDir }

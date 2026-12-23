@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="statusBarColor">#3f1d2e</color>
+    <color name="navigationBarColor">#3f1d2e</color>
+    <color name="splashBackground">#3f1d2e</color>
+</resources>

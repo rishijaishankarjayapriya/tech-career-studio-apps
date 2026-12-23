@@ -1,0 +1,191 @@
+name: Android release AABs (TCS apps, 20 apps)
+
+# ONE secret for all 20 apps: ANDROID_KEYSTORE_PASSWORD (12+ chars, new password,
+# different from other apps, saved by Rishi in a password manager, never in chat).
+# First manual run from main: the prepare-keystore job generates ONE upload
+# keystore (alias tcs-upload, shared by all 20 apps), encrypts it with that
+# password (AES-256-CBC/PBKDF2) and commits ONLY keystore/tcs-upload.keystore.enc.
+# Later runs decrypt and reuse the same upload key. Never change/delete the
+# secret after the first successful run or Play updates will be rejected.
+# Repo layout assumed: this prep folder is the repo root, this file lives
+# at .github/workflows/android-release.yml, apps at <slug>/android/.
+# TEXT-ONLY repo: no PNGs are committed (*.png in .gitignore). Each build job
+# regenerates its app's PNG assets with generate.py --assets-only (Python +
+# Pillow) before gradle. Only the encrypted keystore is ever committed by CI.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only_app:
+        description: "Build only this slug (blank = all 20)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tcs-android-release
+  cancel-in-progress: false
+
+env:
+  KEY_ALIAS: tcs-upload
+  KEYSTORE_ENC_PATH: keystore/tcs-upload.keystore.enc
+
+jobs:
+  prepare-keystore:
+    name: Prepare shared upload keystore
+    runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.keystore.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Generate once / decrypt upload keystore
+        id: keystore
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ]; then
+            echo "::error::Missing secret ANDROID_KEYSTORE_PASSWORD. Add it: Settings > Secrets and variables > Actions. New 12+ char password, save it yourself."
+            exit 1
+          fi
+          if [ "${#ANDROID_KEYSTORE_PASSWORD}" -lt 12 ]; then
+            echo "::error::ANDROID_KEYSTORE_PASSWORD too short, use 12+ characters."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/tcs-upload.keystore"
+          echo "generated=false" >> "$GITHUB_OUTPUT"
+          if [ -f "$KEYSTORE_ENC_PATH" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$KEYSTORE_ENC_PATH" -out "$KEYSTORE_PATH" -pass env:ANDROID_KEYSTORE_PASSWORD
+          else
+            keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 10000 -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEYSTORE_PASSWORD" -dname "CN=Rishi Jaishankar Jayapriya, O=Tech Career Studio, L=Salem, ST=Tamil Nadu, C=IN"
+            mkdir -p "$(dirname "$KEYSTORE_ENC_PATH")"
+            openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in "$KEYSTORE_PATH" -out "$KEYSTORE_ENC_PATH" -pass env:ANDROID_KEYSTORE_PASSWORD
+            echo "generated=true" >> "$GITHUB_OUTPUT"
+          fi
+          SHA=$(keytool -list -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -storepass "$ANDROID_KEYSTORE_PASSWORD" | grep -i "SHA256:" | head -1 | sed 's/.*SHA256: *//')
+          echo "Upload-key SHA-256 (public, for assetlinks.json): $SHA"
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+      - name: Commit encrypted keystore (first run only)
+        if: steps.keystore.outputs.generated == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$KEYSTORE_ENC_PATH"
+          git commit -m "Add encrypted TCS apps upload keystore [skip ci]"
+          git push origin "HEAD:${{ github.ref_name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tcs-encrypted-keystore
+          path: keystore/tcs-upload.keystore.enc
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    name: Build ${{ matrix.slug }} AAB
+    needs: prepare-keystore
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        slug:
+          - hirespark
+          - studynest
+          - reelforge
+          - cutstudio
+          - tokencare
+          - cropwise
+          - cashbook
+          - homefix
+          - glowbook
+          - dinebill
+          - classbook
+          - gymtrack
+          - rentnest
+          - voyageplan
+          - medistock
+          - wedplan
+          - turfbook
+          - towerstack
+          - neonsnake
+          - balldrop
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip if only_app set and not matching
+        id: gate
+        run: |
+          if [ -n "${{ inputs.only_app }}" ] && [ "${{ inputs.only_app }}" != "${{ matrix.slug }}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.skip == 'false'
+        with:
+          python-version: "3.12"
+      - name: Regenerate PNG assets (text-only repo)
+        if: steps.gate.outputs.skip == 'false'
+        run: |
+          python -m pip install --quiet Pillow
+          python3 generate.py --assets-only --app ${{ matrix.slug }}
+          ls -lh ${{ matrix.slug }}/icon-512.png ${{ matrix.slug }}/android/app/src/main/res/drawable/splash.png
+      - uses: actions/setup-java@v4
+        if: steps.gate.outputs.skip == 'false'
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Android SDK (platform 36)
+        if: steps.gate.outputs.skip == 'false'
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.gate.outputs.skip == 'false'
+        with:
+          gradle-version: "8.14.3"
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.skip == 'false'
+        with:
+          name: tcs-encrypted-keystore
+          path: keystore-dl
+      - name: Decrypt keystore + ensure wrapper
+        if: steps.gate.outputs.skip == 'false'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ENC=$(find keystore-dl -name '*.enc' | head -1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$ENC" -out "$RUNNER_TEMP/tcs-upload.keystore" -pass env:ANDROID_KEYSTORE_PASSWORD
+          cd "${{ matrix.slug }}/android"
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.14.3 --distribution-type bin
+          fi
+      - name: Build signed release bundle
+        if: steps.gate.outputs.skip == 'false'
+        working-directory: ${{ matrix.slug }}/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/tcs-upload.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: tcs-upload
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: ./gradlew bundleRelease --stacktrace
+      - name: Verify + upload AAB artifact
+        if: steps.gate.outputs.skip == 'false'
+        run: |
+          ls -lh "${{ matrix.slug }}/android/app/build/outputs/bundle/release/"
+          sha256sum "${{ matrix.slug }}/android/app/build/outputs/bundle/release/"*.aab
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.skip == 'false'
+        with:
+          name: ${{ matrix.slug }}-release-aab
+          path: ${{ matrix.slug }}/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 30

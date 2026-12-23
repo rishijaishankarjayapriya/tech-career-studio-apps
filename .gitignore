@@ -1,0 +1,15 @@
+# Text-only repo: PNG assets are regenerated in CI by
+# `python3 generate.py --assets-only --app <slug>` before each gradle build.
+*.png
+
+# Build outputs / local state (never commit)
+**/build/
+.gradle/
+keystore-dl/
+*.aab
+*.apk
+
+# Plain keystores must never be committed. The ONLY keystore file in this
+# repo is the CI-committed encrypted one: keystore/tcs-upload.keystore.enc
+*.keystore
+*.jks
