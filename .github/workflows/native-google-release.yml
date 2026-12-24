@@ -98,7 +98,7 @@ jobs:
           KEY_ALIAS: tcs-upload
           KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          sed -i -E 's#gradle-[0-9.]+-#gradle-8.13-#' gradle/wrapper/gradle-wrapper.properties
+          gradle wrapper --gradle-version 8.13
           cat gradle/wrapper/gradle-wrapper.properties
           chmod +x gradlew
           ./gradlew bundleRelease --stacktrace
