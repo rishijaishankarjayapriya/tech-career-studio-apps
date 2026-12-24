@@ -57,7 +57,7 @@ jobs:
       - name: Generate launcher icon and splash from assets-src
         run: |
           RES=${{ inputs.app }}-native/android/app/src/main/res
-          base64 -d ${{ inputs.app }}-native/assets-src/icon.png.b64 > "$RUNNER_TEMP/icon.png"
+          base64 -d ${{ inputs.app }}-native/android/assets-src/icon-512.png.b64 > "$RUNNER_TEMP/icon.png"
           file "$RUNNER_TEMP/icon.png"
           mkdir -p "$RES/drawable"
           cp "$RUNNER_TEMP/icon.png" "$RES/drawable/splash.png"
