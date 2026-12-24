@@ -21,11 +21,11 @@ on:
       versionCode:
         description: versionCode
         required: true
-        default: '3'
+        default: '5'
       versionName:
         description: versionName
         required: true
-        default: '1.1.1'
+        default: '1.1.3'
 
 permissions:
   contents: write
@@ -123,6 +123,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp ${{ inputs.app }}-native/android/app/build/outputs/bundle/release/app-release.aab ${{ inputs.app }}-1.1.2.aab
-          gh release view native-1.1.2 >/dev/null 2>&1 || gh release create native-1.1.2 --title "Native Google 1.1.2" --notes "Native Google login fix 1.1.2"
-          gh release upload native-1.1.2 ${{ inputs.app }}-1.1.2.aab --clobber
+          cp ${{ inputs.app }}-native/android/app/build/outputs/bundle/release/app-release.aab ${{ inputs.app }}-${{ inputs.versionName }}.aab
+          gh release view native-${{ inputs.versionName }} >/dev/null 2>&1 || gh release create native-${{ inputs.versionName }} --title "Native Google ${{ inputs.versionName }}" --notes "Native Google login fix ${{ inputs.versionName }}"
+          gh release upload native-${{ inputs.versionName }} ${{ inputs.app }}-${{ inputs.versionName }}.aab --clobber
