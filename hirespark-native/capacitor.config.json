@@ -1,0 +1,21 @@
+{
+  "appId": "com.rishijaishankarjayapriya.hirespark",
+  "appName": "HireSpark",
+  "webDir": "www",
+  "server": {
+    "url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/hirespark/",
+    "cleartext": false,
+    "allowNavigation": [
+      "rishijaishankarjayapriya.github.io"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0b1020"
+    }
+  }
+}

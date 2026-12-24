@@ -1,0 +1,13 @@
+{
+  "name": "hirespark",
+  "version": "1.1.1",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/splash-screen": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}

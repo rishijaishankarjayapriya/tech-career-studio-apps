@@ -1,0 +1,9 @@
+CropWise (com.rishijaishankarjayapriya.cropwise)
+1. Google Cloud project (same as Supabase Google provider): create Android OAuth client
+   package=com.rishijaishankarjayapriya.cropwise + SHA-1 of PLAY APP SIGNING key (Play Console > App integrity),
+   and a second Android client with the UPLOAD key SHA-1 for local/CI testing.
+2. Web OAuth client ID (existing) goes in web page as VIRELION_GOOGLE_WEB_CLIENT_ID
+   and stays in Supabase Auth > Google provider. No client secret in app/repo.
+3. Supabase Auth redirect allowlist add: com.rishijaishankarjayapriya.cropwise://auth-callback (fallback only)
+4. Build signed AAB with existing keystore/secret, Closed Alpha, real-phone test:
+   Continue with Google -> account sheet inside app -> app home, NO address bar.

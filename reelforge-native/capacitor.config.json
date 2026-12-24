@@ -1,0 +1,21 @@
+{
+  "appId": "com.rishijaishankarjayapriya.reelforge",
+  "appName": "ReelForge",
+  "webDir": "www",
+  "server": {
+    "url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/reelforge/",
+    "cleartext": false,
+    "allowNavigation": [
+      "rishijaishankarjayapriya.github.io"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0b1020"
+    }
+  }
+}
