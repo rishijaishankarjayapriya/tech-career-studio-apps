@@ -54,6 +54,22 @@ jobs:
           npm install --no-audit --no-fund -D @capacitor/cli@^8
           npx cap sync android
 
+      - name: Generate launcher icon and splash from assets-src
+        run: |
+          RES=${{ inputs.app }}-native/android/app/src/main/res
+          base64 -d ${{ inputs.app }}-native/android/assets-src/icon.png.b64 > "$RUNNER_TEMP/icon.png"
+          file "$RUNNER_TEMP/icon.png"
+          mkdir -p "$RES/drawable"
+          cp "$RUNNER_TEMP/icon.png" "$RES/drawable/splash.png"
+          for d in "$RES"/mipmap-*; do
+            [ -d "$d" ] || continue
+            case "$d" in *anydpi*) continue;; esac
+            cp "$RUNNER_TEMP/icon.png" "$d/ic_launcher.png"
+            cp "$RUNNER_TEMP/icon.png" "$d/ic_launcher_round.png"
+            cp "$RUNNER_TEMP/icon.png" "$d/ic_launcher_foreground.png"
+          done
+          find "$RES" -name '*.png' | sort
+
       - name: Decrypt upload keystore
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
