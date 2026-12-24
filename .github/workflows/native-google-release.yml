@@ -46,7 +46,8 @@ jobs:
       - name: Install Capacitor dependencies and sync Android
         working-directory: ${{ inputs.app }}-native
         run: |
-          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund @capacitor/core@^8 @capacitor/android@^8 @capacitor/app@^8 @capacitor/haptics@^8 @capacitor/keyboard@^8 @capacitor/splash-screen@^8 @capacitor/status-bar@^8
+          npm install --no-audit --no-fund -D @capacitor/cli@^8
           npx cap sync android
 
       - name: Decode release keystore
