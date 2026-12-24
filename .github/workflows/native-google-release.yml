@@ -61,12 +61,11 @@ jobs:
           file "$RUNNER_TEMP/icon.png"
           mkdir -p "$RES/drawable"
           cp "$RUNNER_TEMP/icon.png" "$RES/drawable/splash.png"
-          for d in "$RES"/mipmap-*; do
-            [ -d "$d" ] || continue
-            case "$d" in *anydpi*) continue;; esac
-            cp "$RUNNER_TEMP/icon.png" "$d/ic_launcher.png"
-            cp "$RUNNER_TEMP/icon.png" "$d/ic_launcher_round.png"
-            cp "$RUNNER_TEMP/icon.png" "$d/ic_launcher_foreground.png"
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "$RES/mipmap-$d"
+            cp "$RUNNER_TEMP/icon.png" "$RES/mipmap-$d/ic_launcher.png"
+            cp "$RUNNER_TEMP/icon.png" "$RES/mipmap-$d/ic_launcher_round.png"
+            cp "$RUNNER_TEMP/icon.png" "$RES/mipmap-$d/ic_launcher_foreground.png"
           done
           find "$RES" -name '*.png' | sort
 
