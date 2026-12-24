@@ -61,42 +61,20 @@ jobs:
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in keystore/tcs-upload.keystore.enc -out "$RUNNER_TEMP/tcs-upload.keystore" -pass env:ANDROID_KEYSTORE_PASSWORD
           ls -l "$RUNNER_TEMP/tcs-upload.keystore"
-          echo "KEYSTORE_PATH=$RUNNER_TEMP/tcs-upload.keystore" >> "$GITHUB_ENV"
 
-      - name: Apply version and release signing
+      - name: Apply version
         run: |
-          python3 - <<'PY'
-          import pathlib, re
-          p = pathlib.Path("${{ inputs.app }}-native/android/app/build.gradle")
-          s = p.read_text()
-          s, n1 = re.subn(r"versionCode \d+", "versionCode ${{ inputs.versionCode }}", s, count=1)
-          s, n2 = re.subn(r'versionName "[^"]+"', 'versionName "${{ inputs.versionName }}"', s, count=1)
-          assert n1 == 1 and n2 == 1, (n1, n2)
-          if "signingConfigs" not in s:
-              block = (
-                  "    signingConfigs {\n"
-                  "        release {\n"
-                  "            storeFile file(System.getenv(\"KEYSTORE_PATH\"))\n"
-                  "            storePassword System.getenv(\"KEYSTORE_PASSWORD\")\n"
-                  "            keyAlias System.getenv(\"KEY_ALIAS\")\n"
-                  "            keyPassword System.getenv(\"KEY_PASSWORD\")\n"
-                  "        }\n"
-                  "    }\n"
-              )
-              assert "    buildTypes {" in s
-              s = s.replace("    buildTypes {", block + "    buildTypes {", 1)
-              assert "        release {" in s
-              s = s.replace("        release {", "        release {\n            signingConfig signingConfigs.release", 1)
-          p.write_text(s)
-          print(s)
-          PY
+          sed -i -E 's/versionCode [0-9]+/versionCode ${{ inputs.versionCode }}/' ${{ inputs.app }}-native/android/app/build.gradle
+          sed -i -E 's/versionName "[^"]+"/versionName "${{ inputs.versionName }}"/' ${{ inputs.app }}-native/android/app/build.gradle
+          grep -E 'versionCode|versionName' ${{ inputs.app }}-native/android/app/build.gradle
 
       - name: Build signed release AAB
         working-directory: ${{ inputs.app }}-native/android
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: tcs-upload
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/tcs-upload.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: tcs-upload
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           curl -fsSL -o "$RUNNER_TEMP/gradle.zip" https://services.gradle.org/distributions/gradle-8.13-bin.zip
           unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
