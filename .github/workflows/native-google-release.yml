@@ -27,6 +27,9 @@ on:
         required: true
         default: '1.1.1'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -116,3 +119,10 @@ jobs:
           path: ${{ inputs.app }}-native-*.aab
           if-no-files-found: error
           retention-days: 30
+      - name: Publish AAB to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp ${{ inputs.app }}-native/android/app/build/outputs/bundle/release/app-release.aab ${{ inputs.app }}-1.1.2.aab
+          gh release view native-1.1.2 >/dev/null 2>&1 || gh release create native-1.1.2 --title "Native Google 1.1.2" --notes "Native Google login fix 1.1.2"
+          gh release upload native-1.1.2 ${{ inputs.app }}-1.1.2.aab --clobber
