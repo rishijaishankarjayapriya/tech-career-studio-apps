@@ -1,13 +1,13 @@
 # CutStudio — Play Store listing (closed testing prep)
 
 - Package: `com.rishijaishankarjayapriya.cutstudio`
-- Version: 1 (1.0.0), minSdk 23, target/compile SDK 36
-- Web app (TWA start URL): https://rishijaishankarjayapriya.github.io/tech-career-studio/cutstudio/
-- Privacy policy: https://rishijaishankarjayapriya.github.io/tech-career-studio/cutstudio/privacy.html
+- Version: 2 (1.1.0), minSdk 23, target/compile SDK 36
+- Web app (TWA start URL): https://rishijaishankarjayapriya.github.io/virelion-technologies/cutstudio/?v=azfix4
+- Privacy policy: https://rishijaishankarjayapriya.github.io/virelion-technologies/cutstudio/privacy.html
 - Category: Video Players & Editors
-- Countries: Worldwide, all countries EXCEPT South Korea (177 targeted; South Korea excluded — do not add). FamPay UPI payment works in India; global users use guest/demo.
+- Countries: Worldwide, all countries EXCEPT South Korea (177 targeted; South Korea excluded — do not add). FamPay UPI payment works in India; login is mandatory (Continue with Google or email + password, no guest/demo).
 - Track: Closed testing - Alpha, tester list: **Rishu closed testers**
-- Contact email: techcareerstudio.salem@gmail.com
+- Contact email: vireliontechnologies@gmail.com
 - Assets: icon-512.png, feature-graphic.png (1024x500), screenshot-1.png, screenshot-2.png (1080x1920).
   Screenshots/feature graphic are generated PROMO mockups — replace with real device captures before production.
 
@@ -15,26 +15,26 @@
 CutStudio: Video Editor
 
 ## Short description (<=80 chars)
-Trim, filters, text, captions & export video on your phone.
+Trim, filter, add text & captions, and export video in your browser.
 
 ## Full description
-CutStudio by Tech Career Studio — Edit video on your phone.
+CutStudio by Virelion Technologies — Edit video on your phone.
 
 In-browser video editor: trim, speed, filters, text overlay, 9:16/1:1/16:9 frames, caption lines with SRT download, WebM export. Files never leave the device.
 
-Made for users worldwide. FamPay UPI checkout works in India; global users can continue as guest/demo. Sign in with email/password (no OTP) or continue as guest or try the guest demo. Pricing: Trial Rs.10.xx/1 day, Pilot Rs.199/mo, Popular Rs.399/mo, Pro Rs.999 lifetime. Payment is verified by exact amount + UTR match before access unlocks; screenshots are never accepted as proof.
+Made for users worldwide. Login is mandatory: Continue with Google or email + password (no guest/demo). FamPay UPI checkout works in India. Pricing: Trial Rs.10/1 day, with Pilot, Popular and Pro plans shown in the app. Payment is verified by exact amount + UTR match before access unlocks; screenshots are never accepted as proof.
 
-Honest limits: this is a working on-device app/demo. Records are stored locally on your device (no cloud sync yet), demo/sample entries are labelled in the app, and real partner/backend features are pilot steps. No fake users, ratings or income claims.
+Honest limits: this is a working on-device app/demo. Records are stored locally on your device (no cloud sync yet), real partner/backend features are pilot steps. No fake users, ratings or income claims.
 
-© 2026 Tech Career Studio. Product of Tech Career Studio.
+© 2026 Virelion Technologies. Product of Virelion Technologies.
 
-## Release notes (1.0.0)
-First closed-testing release of CutStudio: Trim, filters, text, captions & export video on your phone.
+## Release notes (1.1.0)
+CutStudio azfix4: caption clear/delete fixes, hook search, access-code validation, AI caption guidance and longer undo.
 
 ## Declarations checklist
 - Ads: No ads. Advertising ID: not used.
-- Sign-in: email/password sign-in required for purchase; guest demo available
-- Account deletion: users email techcareerstudio.salem@gmail.com from registered email; local data clearable on device. (Add Play account-deletion URL = privacy page anchor before production if required.)
+- Sign-in: login mandatory (Continue with Google or email + password); no guest/demo
+- Account deletion: users email vireliontechnologies@gmail.com from registered email; local data clearable on device. (Add Play account-deletion URL = privacy page anchor before production if required.)
 - Target audience: 18+
 - Content rating questionnaire: no violence/sexual/gambling content; user-generated local entries only; shares location: no; digital purchases: yes (plans shown in app).
 - Data safety: collects email + phone (account/support) and purchase/UTR info (payment verification), encrypted in transit via HTTPS/mail, not sold, deletion on request. App activity/records stored locally on device only. No location, contacts, photos or files collected by us; user-selected video files stay on device.

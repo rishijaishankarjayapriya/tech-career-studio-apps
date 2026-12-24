@@ -23,9 +23,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="rishijaishankarjayapriya.github.io" android:pathPrefix="/tech-career-studio/cutstudio" />
+                <data android:scheme="https" android:host="rishijaishankarjayapriya.github.io" android:pathPrefix="/virelion-technologies/cutstudio" />
             </intent-filter>
-            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://rishijaishankarjayapriya.github.io/tech-career-studio/cutstudio/" />
+            <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://rishijaishankarjayapriya.github.io/virelion-technologies/cutstudio/?v=azfix4" />
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/statusBarColor" />
             <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/navigationBarColor" />
             <meta-data android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE" android:resource="@drawable/splash" />

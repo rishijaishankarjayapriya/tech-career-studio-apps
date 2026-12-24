@@ -1,4 +1,4 @@
-// Top-level build file. Versions mirror Neon Wars AR / other Tech Career Studio apps.
+// Top-level build file. Versions mirror Neon Wars AR / other Virelion Technologies apps.
 buildscript {
     repositories { google(); mavenCentral() }
     dependencies { classpath 'com.android.tools.build:gradle:8.13.0' }
