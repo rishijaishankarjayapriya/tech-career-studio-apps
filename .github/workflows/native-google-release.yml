@@ -98,10 +98,10 @@ jobs:
           KEY_ALIAS: tcs-upload
           KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          gradle wrapper --gradle-version 8.13
-          cat gradle/wrapper/gradle-wrapper.properties
-          chmod +x gradlew
-          ./gradlew bundleRelease --stacktrace
+          curl -fsSL -o "$RUNNER_TEMP/gradle.zip" https://services.gradle.org/distributions/gradle-8.13-bin.zip
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/gradle-8.13/bin/gradle" --version
+          "$RUNNER_TEMP/gradle-8.13/bin/gradle" bundleRelease --stacktrace
 
       - name: Verify and stage AAB
         run: |
