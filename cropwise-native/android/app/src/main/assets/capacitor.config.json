@@ -3,7 +3,7 @@
 	"appName": "CropWise",
 	"webDir": "www",
 	"server": {
-		"url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/cropwise/",
+		"url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/cropwise/?v=azfix9",
 		"cleartext": false,
 		"allowNavigation": [
 			"rishijaishankarjayapriya.github.io"

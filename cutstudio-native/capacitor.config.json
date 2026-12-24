@@ -3,7 +3,7 @@
   "appName": "CutStudio",
   "webDir": "www",
   "server": {
-    "url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/cutstudio/",
+    "url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/cutstudio/?v=azfix4",
     "cleartext": false,
     "allowNavigation": [
       "rishijaishankarjayapriya.github.io"

@@ -3,7 +3,7 @@
 	"appName": "GlowBook",
 	"webDir": "www",
 	"server": {
-		"url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/glowbook/",
+		"url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/glowbook/?v=azfix2",
 		"cleartext": false,
 		"allowNavigation": [
 			"rishijaishankarjayapriya.github.io"

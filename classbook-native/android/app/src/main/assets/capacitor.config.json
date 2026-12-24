@@ -3,7 +3,7 @@
 	"appName": "ClassBook",
 	"webDir": "www",
 	"server": {
-		"url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/classbook/",
+		"url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/classbook/?v=azfix5",
 		"cleartext": false,
 		"allowNavigation": [
 			"rishijaishankarjayapriya.github.io"

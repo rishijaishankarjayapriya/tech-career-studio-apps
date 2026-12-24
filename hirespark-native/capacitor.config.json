@@ -3,7 +3,7 @@
   "appName": "HireSpark",
   "webDir": "www",
   "server": {
-    "url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/hirespark/",
+    "url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/hirespark/?v=azfix3",
     "cleartext": false,
     "allowNavigation": [
       "rishijaishankarjayapriya.github.io"

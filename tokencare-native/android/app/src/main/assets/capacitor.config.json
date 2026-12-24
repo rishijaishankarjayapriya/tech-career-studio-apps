@@ -3,7 +3,7 @@
 	"appName": "TokenCare",
 	"webDir": "www",
 	"server": {
-		"url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/tokencare/",
+		"url": "https://rishijaishankarjayapriya.github.io/virelion-technologies/tokencare/?v=azfix6",
 		"cleartext": false,
 		"allowNavigation": [
 			"rishijaishankarjayapriya.github.io"
