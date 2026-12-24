@@ -1,44 +1,45 @@
 # TokenCare — Play Store listing (closed testing prep)
 
 - Package: `com.rishijaishankarjayapriya.tokencare`
-- Version: 1 (1.0.0), minSdk 23, target/compile SDK 36
-- Web app (TWA start URL): https://rishijaishankarjayapriya.github.io/tech-career-studio/tokencare/
-- Privacy policy: https://rishijaishankarjayapriya.github.io/tech-career-studio/tokencare/privacy.html
-- Category: Medical
-- Countries: Worldwide, all countries EXCEPT South Korea (177 targeted; South Korea excluded — do not add). FamPay UPI payment works in India; global users use guest/demo.
+- Version: 2 (1.1.0), minSdk 23, target/compile SDK 36
+- Web app (TWA start URL): https://rishijaishankarjayapriya.github.io/virelion-technologies/tokencare/?v=azfix6
+- Privacy policy: https://rishijaishankarjayapriya.github.io/virelion-technologies/tokencare/privacy.html
+- Category: Business
+- Health declaration: no health features. This is a business token/queue app for service desks — no clinic/patient/doctor/medical wording in listing, screenshots or declarations.
+- Countries: Worldwide, all countries EXCEPT South Korea (177 targeted; South Korea excluded — do not add). FamPay UPI payment works in India; login is mandatory (Continue with Google, no guest/demo).
 - Track: Closed testing - Alpha, tester list: **Rishu closed testers**
-- Contact email: techcareerstudio.salem@gmail.com
+- Contact email: vireliontechnologies@gmail.com
 - Assets: icon-512.png, feature-graphic.png (1024x500), screenshot-1.png, screenshot-2.png (1080x1920).
   Screenshots/feature graphic are generated PROMO mockups — replace with real device captures before production.
 
 ## Title (<=30 chars)
-TokenCare: Clinic Queue
+TokenCare: Token Queue
 
 ## Short description (<=80 chars)
-Clinic token queue, appointments, patient register & billing.
+Token queue, appointment tokens, visitor register & billing for service desks.
 
 ## Full description
-TokenCare by Tech Career Studio — Token. Appointment. Bill.
+TokenCare by Virelion Technologies — Token. Queue. Bill.
 
-Token queue with call-next; appointments; patient register search; billing with print; WhatsApp reminder links; day summary. No medical advice.
+Token queue with call-next and priority tokens, appointment tokens, visitor register, service-desk billing with print/share, WhatsApp reminder links and a waiting-area display board.
 
-Made for users worldwide. FamPay UPI checkout works in India; global users can continue as guest/demo. Sign in with email/password (no OTP) or continue as guest or try the guest demo. Pricing: Trial Rs.10.xx/1 day, Pilot Rs.499/mo, Popular Rs.999/mo, Pro Rs.1,499/mo. Payment is verified by exact amount + UTR match before access unlocks; screenshots are never accepted as proof.
+Made for users worldwide. Login is mandatory: Continue with Google (no guest/demo). FamPay UPI checkout works in India. Pricing: Trial Rs.10/1 day, Pilot Rs.499/month, Popular Rs.999/month, Pro Rs.1,999/month. Payment is verified by exact amount + UTR match before access unlocks; screenshots are never accepted as proof.
 
-Honest limits: this is a working on-device app/demo. Records are stored locally on your device (no cloud sync yet), demo/sample entries are labelled in the app, and real partner/backend features are pilot steps. No fake users, ratings or income claims.
+Honest limits: records sync to the signed-in account; real partner/backend features are pilot steps. No fake users, ratings or income claims.
 
-© 2026 Tech Career Studio. Product of Tech Career Studio.
+© 2026 Virelion Technologies. Product of Virelion Technologies.
 
-## Release notes (1.0.0)
-First closed-testing release of TokenCare: Clinic token queue, appointments, patient register & billing.
+## Release notes (1.1.0)
+TokenCare azfix6: business service-desk framing, queue/appointment/visitor/billing fixes, access-code and share fixes, display-board fixes.
 
 ## Declarations checklist
 - Ads: No ads. Advertising ID: not used.
-- Sign-in: email/password sign-in required for purchase; guest demo available
-- Account deletion: users email techcareerstudio.salem@gmail.com from registered email; local data clearable on device. (Add Play account-deletion URL = privacy page anchor before production if required.)
+- Sign-in: login mandatory (Continue with Google); no guest/demo
+- Account deletion: users email vireliontechnologies@gmail.com from registered email; local data clearable on device. (Add Play account-deletion URL = privacy page anchor before production if required.)
 - Target audience: 18+
 - Content rating questionnaire: no violence/sexual/gambling content; user-generated local entries only; shares location: no; digital purchases: yes (plans shown in app).
-- Data safety: collects email + phone (account/support) and purchase/UTR info (payment verification), encrypted in transit via HTTPS/mail, not sold, deletion on request. App activity/records stored locally on device only. No location, contacts, photos or files collected by us.
-- Government/financial/health declarations: not a government app; no loans/investment advice; no medical advice/diagnosis.
+- Data safety: collects email + phone (account/support) and purchase/UTR info (payment verification), encrypted in transit via HTTPS/mail, not sold, deletion on request. No location, contacts, photos or files collected by us.
+- Government/financial/health declarations: not a government app; no loans/investment advice; no health features, no medical advice/diagnosis.
 - Trader status: applies (paid plans) — same developer account as existing apps.
 - Play automatic protection: if upload rejects minSdk 23, turn OFF automatic protection / installer check for this app (Neon Wars decision) instead of raising minSdk.
 - PLAY BILLING RISK: in-app digital unlocks via FamPay UPI bypass Play Billing — closed-testing risk accepted for now; decide Play Billing vs web-only UPI before production. Do NOT declare "no in-app purchases" while the UPI buy flow is visible.
