@@ -43,6 +43,10 @@ jobs:
           java-version: '21'
           cache: gradle
 
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
+
       - name: Install Capacitor dependencies and sync Android
         working-directory: ${{ inputs.app }}-native
         run: |
@@ -50,14 +54,14 @@ jobs:
           npm install --no-audit --no-fund -D @capacitor/cli@^8
           npx cap sync android
 
-      - name: Decode release keystore
+      - name: Decrypt upload keystore
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          test -n "$ANDROID_KEYSTORE_BASE64"
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-          ls -l "$RUNNER_TEMP/release.keystore"
-          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in keystore/tcs-upload.keystore.enc -out "$RUNNER_TEMP/tcs-upload.keystore" -pass env:ANDROID_KEYSTORE_PASSWORD
+          ls -l "$RUNNER_TEMP/tcs-upload.keystore"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/tcs-upload.keystore" >> "$GITHUB_ENV"
 
       - name: Apply version and release signing
         run: |
@@ -90,10 +94,11 @@ jobs:
       - name: Build signed release AAB
         working-directory: ${{ inputs.app }}-native/android
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: tcs-upload
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          if [ ! -x gradlew ]; then gradle wrapper --gradle-version 8.13; fi
           chmod +x gradlew
           ./gradlew bundleRelease --stacktrace
 
